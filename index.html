@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
+    <title>Naishi Genesis</title>
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --red: #8b0000;
+            --gold: #d4af37;
+            --ink: #0d0d0d;
+            --paper: #f2e8cf;
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: 'Shippori Mincho', serif;
+            background-color: var(--ink);
+            color: var(--paper);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px;
+            margin: 0;
+            overflow-x: hidden;
+        }
+        .container {
+            background-color: #1a1a1a;
+            border: 2px solid var(--gold);
+            padding: 15px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 0 30px rgba(0,0,0,1);
+        }
+        h1 {
+            color: var(--red);
+            text-align: center;
+            letter-spacing: 3px;
+            font-size: 1.5rem;
+            border-bottom: 2px solid var(--red);
+            margin: 0 0 15px 0;
+        }
+        .row-label {
+            color: var(--gold);
+            font-size: 0.75rem;
+            margin: 10px 0 5px 0;
+            text-transform: uppercase;
+            border-left: 3px solid var(--red);
+            padding-left: 8px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 5px;
+        }
+        .slot {
+            background: #000;
+            border: 1px solid #333;
+            padding: 4px;
+            display: flex;
+            flex-direction: column;
+            min-height: 85px;
+        }
+        label { font-size: 8px; color: #777; margin-bottom: 2px; text-align: center; }
+        select {
+            background: #111;
+            color: white;
+            border: 1px solid var(--red);
+            padding: 4px 2px;
+            font-family: inherit;
+            font-size: 10px;
+            width: 100%;
+            border-radius: 0;
+        }
+        .sub-select {
+            border-color: var(--gold);
+            font-size: 9px;
+            display: none;
+            margin-top: 4px;
+        }
+        .btn-panel {
+            margin-top: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        button {
+            padding: 15px 5px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+        }
+        .btn-calc { background: var(--red); color: white; }
+        .btn-reset { background: #333; color: var(--gold); border: 1px solid var(--gold); }
+        #total {
+            margin-top: 15px;
+            background: var(--paper);
+            color: var(--ink);
+            padding: 15px;
+            font-size: 2.5rem;
+            text-align: center;
+            font-weight: bold;
+            border: 4px double var(--red);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>NAISHI GENESIS</h1>
+    
+    <div class="row-label">Línea Frontal</div>
+    <div class="grid" id="grid-l"></div>
+
+    <div class="row-label">Mano</div>
+    <div class="grid" id="grid-m"></div>
+
+    <div class="btn-panel">
+        <button class="btn-calc" onclick="calcular()">Calcular Honor</button>
+        <button class="btn-reset" onclick="reset()">Reset</button>
+    </div>
+
+    <div id="total">0 PTS</div>
+</div>
+
+<script>
+    const familias = {
+        "Montaña": ["-"],
+        "Naishi": ["Normal", "Legendaria"],
+        "Consejero": ["Normal", "Legendario"],
+        "Centinela": ["Normal", "Legendario"],
+        "Jinete": ["Normal", "Legendario"],
+        "Monje": ["Normal", "Legendario"],
+        "Ronin": ["Normal", "Legendario"],
+        "Estandarte": ["-"],
+        "Arroz": ["-"],
+        "Torii": ["-"],
+        "Viajero": ["-"],
+        "Fortaleza": ["-"]
+    };
+
+    function setup() {
+        const gl = document.getElementById('grid-l');
+        const gm = document.getElementById('grid-m');
+        gl.innerHTML = ""; gm.innerHTML = "";
+        for(let i=0; i<5; i++) {
+            gl.innerHTML += crearSlot('L' + i, i);
+            gm.innerHTML += crearSlot('M' + i, i);
+        }
+    }
+
+    function crearSlot(id, col) {
+        let opciones = Object.keys(familias).map(f => `<option value="${f}">${f}</option>`).join('');
+        return `
+            <div class="slot">
+                <label>${col + 1}</label>
+                <select id="main-${id}" onchange="toggleSub('${id}')">${opciones}</select>
+                <select id="sub-${id}" class="sub-select"></select>
+            </div>`;
+    }
+
+    function toggleSub(id) {
+        const mainVal = document.getElementById('main-' + id).value;
+        const sub = document.getElementById('sub-' + id);
+        const opciones = familias[mainVal];
+        if (opciones && opciones[0] !== "-") {
+            sub.style.display = "block";
+            sub.innerHTML = opciones.map(o => `<option value="${o}">${o}</option>`).join('');
+        } else {
+            sub.style.display = "none";
+            sub.innerHTML = "";
+        }
+    }
+
+    function getCarta(id) {
+        const main = document.getElementById('main-' + id).value;
+        const sub = document.getElementById('sub-' + id).value;
+        return (sub && sub !== "-") ? main + " " + sub : main;
+    }
+
+    function calcular() {
+        let lF = ["L0","L1","L2","L3","L4"].map(id => getCarta(id));
+        let lM = ["M0","M1","M2","M3","M4"].map(id => getCarta(id));
+        let g = [lF, lM];
+        let honor = 0;
+
+        let counts = {};
+        g.flat().forEach(x => { counts[x] = (counts[x] || 0) + 1; });
+
+        // --- REGLA MONTAÑA ---
+        let cantM = counts["Montaña"] || 0;
+        if(cantM === 1) honor += 5;
+        else if(cantM >= 2) honor -= 5;
+
+        // Ronin (Variedad)
+        let tipos = new Set(g.flat().filter(x => x !== "Fortaleza" && x !== "Montaña")).size;
+        if(tipos === 8) honor += 8; else if(tipos === 9) honor += 15; else if(tipos >= 10) honor += 45;
+
+        // Arroz (Series)
+        let v = new Set();
+        for(let r=0; r<2; r++){
+            for(let c=0; c<5; c++){
+                if(g[r][c]==="Arroz" && !v.has(r+","+c)){
+                    let s=0, q=[[r,c]]; v.add(r+","+c);
+                    while(q.length){
+                        let [cr,cc]=q.pop(); s++;
+                        [[cr-1,cc],[cr+1,cc],[cr,cc-1],[cr,cc+1]].forEach(([nr,nc])=>{
+                            if(nr>=0 && nr<2 && nc>=0 && nc<5 && g[nr][nc]==="Arroz" && !v.has(nr+","+nc)){
+                                v.add(nr+","+nc); q.push([nr,nc]);
+                            }
+                        });
+                    }
+                    honor += (s===2)?10:(s===3)?20:(s>=4)?30:0;
+                }
+            }
+        }
+
+        // Torii
+        let ct = counts["Torii"] || 0;
+        if(ct === 1) honor -= 5; else if(ct >= 3) honor += 30;
+
+        // Bordes (Para Fortaleza)
+        let bordes = [lF[0], lF[4], lM[0], lM[4]].filter(x => x !== "Montaña").length;
+
+        for(let r=0; r<2; r++) {
+            for(let c=0; c<5; c++) {
+                let carta = g[r][c];
+                if(carta === "Montaña" || carta === "Arroz" || carta === "Torii") continue;
+                let adj = [];
+                if(r>0) adj.push(g[r-1][c]); if(r<1) adj.push(g[r+1][c]);
+                if(c>0) adj.push(g[r][c-1]); if(c<4) adj.push(g[r][c+1]);
+
+                if(carta === "Naishi Normal" && c === 2) honor += (r === 0) ? 12 : 8;
+                if(carta === "Consejero Normal") {
+                    honor += (c===0||c===4)?5:(c===1||c===3)?4:3;
+                    honor += adj.filter(x => x.includes("Naishi")).length * 4;
+                }
+                if(carta === "Fortaleza") honor += bordes * 6;
+                if(carta === "Centinela Normal") {
+                    if(!adj.some(x => x.includes("Centinela"))) honor += 3;
+                    if(adj.includes("Fortaleza")) honor += 4;
+                }
+                if(carta === "Monje Normal") {
+                    if(r === 1) honor += 5;
+                    honor += adj.filter(x => x === "Torii").length * 2;
+                }
+                if(carta === "Jinete Normal" && r === 1) honor += (lF[c] === "Estandarte") ? 10 : 3;
+                if(carta === "Estandarte" && r === 0) {
+                    let ce = lF.filter(x => x === "Estandarte").length;
+                    if(c === lF.indexOf("Estandarte")) honor += (ce === 1) ? 3 : 8;
+                }
+                // Legendarias
+                if(carta === "Naishi Legendaria" && ((r===0 && [0,2,4].includes(c)) || (r===1 && c===2))) honor += 10;
+            }
+        }
+        document.getElementById('total').innerText = honor + " PTS";
+    }
+
+    function reset() {
+        document.querySelectorAll('select[id^="main-"]').forEach(s => {
+            s.value = "Montaña"; toggleSub(s.id.replace('main-', ''));
+        });
+        document.getElementById('total').innerText = "0 PTS";
+    }
+    window.onload = setup;
+</script>
+</body>
+</html>
