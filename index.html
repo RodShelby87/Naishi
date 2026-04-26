@@ -1,10 +1,13 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Naishi Genesis: Calculadora Naishi</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
+    <title>Naishi Genesis</title>
     <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -13,6 +16,7 @@
             --ink: #0d0d0d;
             --paper: #f2e8cf;
         }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         body {
             font-family: 'Shippori Mincho', serif;
             background-color: var(--ink);
@@ -20,52 +24,97 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 20px;
+            padding: 10px;
+            margin: 0;
+            min-height: 100vh;
         }
         .container {
             background-color: #1a1a1a;
-            border: 3px solid var(--gold);
-            padding: 25px;
-            box-shadow: 0 0 50px rgba(0,0,0,1);
-            max-width: 1000px;
+            border: 2px solid var(--gold);
+            padding: 15px;
             width: 100%;
+            max-width: 500px;
+            box-shadow: 0 0 30px rgba(0,0,0,1);
         }
         h1 {
             color: var(--red);
             text-align: center;
-            letter-spacing: 5px;
+            letter-spacing: 2px;
+            font-size: 1.3rem;
             border-bottom: 2px solid var(--red);
-            padding-bottom: 10px;
-            margin-top: 0;
+            margin: 0 0 15px 0;
+            padding-bottom: 5px;
         }
         .row-label {
             color: var(--gold);
-            font-size: 0.9rem;
-            margin: 15px 0 5px 0;
+            font-size: 0.75rem;
+            margin: 10px 0 5px 0;
             text-transform: uppercase;
-            border-left: 4px solid var(--red);
-            padding-left: 10px;
+            border-left: 3px solid var(--red);
+            padding-left: 8px;
         }
         .grid {
-            display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 5px;
         }
         .slot {
-            background: #000; border: 1px solid #333; padding: 8px;
-            display: flex; flex-direction: column; min-height: 100px;
+            background: #000;
+            border: 1px solid #333;
+            padding: 4px;
+            display: flex;
+            flex-direction: column;
+            min-height: 80px;
         }
-        label { font-size: 10px; color: #777; margin-bottom: 4px; }
+        label { font-size: 8px; color: #777; margin-bottom: 2px; text-align: center; }
         select {
-            background: #111; color: white; border: 1px solid var(--red);
-            padding: 5px; font-family: inherit; font-size: 12px; width: 100%;
+            background: #111;
+            color: white;
+            border: 1px solid var(--red);
+            padding: 4px 2px;
+            font-family: inherit;
+            font-size: 10px;
+            width: 100%;
+            border-radius: 0;
         }
-        .sub-select { border-color: var(--gold); font-size: 11px; display: none; margin-top: 5px; }
-        .btn-panel { margin-top: 25px; display: grid; grid-template-columns: 2fr 1fr; gap: 15px; }
-        button { padding: 18px; font-weight: bold; cursor: pointer; border: none; text-transform: uppercase; letter-spacing: 2px; }
+        /* Estilo para la nueva sección Ryokan */
+        .extra-action {
+            margin-top: 15px;
+            padding: 10px;
+            background: #222;
+            border: 1px dashed var(--gold);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .extra-action span { font-size: 0.8rem; color: var(--gold); font-weight: bold; }
+        .extra-action select { width: 60%; }
+
+        .btn-panel {
+            margin-top: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        button {
+            padding: 15px 5px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+        }
         .btn-calc { background: var(--red); color: white; }
-        .btn-reset { background: transparent; color: var(--gold); border: 1px solid var(--gold); }
+        .btn-reset { background: #333; color: var(--gold); border: 1px solid var(--gold); }
         #total {
-            margin-top: 20px; background: var(--paper); color: var(--ink); padding: 20px; 
-            font-size: 3.5rem; text-align: center; font-weight: bold; border: 6px double var(--red);
+            margin-top: 15px;
+            background: var(--paper);
+            color: var(--ink);
+            padding: 15px;
+            font-size: 2.5rem;
+            text-align: center;
+            font-weight: bold;
+            border: 4px double var(--red);
         }
     </style>
 </head>
@@ -74,15 +123,25 @@
 <div class="container">
     <h1>NAISHI GENESIS</h1>
     
-    <div class="row-label">Línea Frontal (Superior)</div>
+    <div class="row-label">Línea Frontal</div>
     <div class="grid" id="grid-l"></div>
 
-    <div class="row-label">Mano (Inferior)</div>
+    <div class="row-label">Mano</div>
     <div class="grid" id="grid-m"></div>
+
+    <div class="row-label">Acciones Especiales</div>
+    <div class="extra-action">
+        <span>CARTA RYOKAN</span>
+        <select id="ryokan-val">
+            <option value="0">No tengo Ryokan</option>
+            <option value="4">Ryokan (4 Puntos)</option>
+            <option value="7">Ryokan (7 Puntos)</option>
+        </select>
+    </div>
 
     <div class="btn-panel">
         <button class="btn-calc" onclick="calcular()">Calcular Honor</button>
-        <button class="btn-reset" onclick="reset()">Vaciar Tablero</button>
+        <button class="btn-reset" onclick="reset()">Reset</button>
     </div>
 
     <div id="total">0 PTS</div>
@@ -118,7 +177,7 @@
         let opciones = Object.keys(familias).map(f => `<option value="${f}">${f}</option>`).join('');
         return `
             <div class="slot">
-                <label>COL ${col + 1}</label>
+                <label>${col + 1}</label>
                 <select id="main-${id}" onchange="toggleSub('${id}')">${opciones}</select>
                 <select id="sub-${id}" class="sub-select"></select>
             </div>`;
@@ -149,67 +208,62 @@
         let g = [lF, lM];
         let honor = 0;
 
-        let totalCartas = g.flat().filter(x => x !== "Montaña");
+        // Sumar puntos del Ryokan desde el selector
+        honor += parseInt(document.getElementById('ryokan-val').value);
+
         let counts = {};
-        totalCartas.forEach(x => { counts[x] = (counts[x] || 0) + 1; });
+        g.flat().forEach(x => { counts[x] = (counts[x] || 0) + 1; });
 
-        // Lógica de Variedad (Ronin)
-        let tiposDiferentes = new Set(totalCartas.filter(x => x !== "Fortaleza")).size;
-        if(tiposDiferentes === 8) honor += 8;
-        else if(tiposDiferentes === 9) honor += 15;
-        else if(tiposDiferentes >= 10) honor += 45;
+        // Montaña
+        let cantM = counts["Montaña"] || 0;
+        if(cantM === 1) honor += 5;
+        else if(cantM >= 2) honor -= 5;
 
-        // Lógica de Arroz (Series Adyacentes)
-        let arrozVisitado = new Set();
-        for(let r=0; r<2; r++) {
-            for(let c=0; c<5; c++) {
-                if(g[r][c] === "Arroz" && !arrozVisitado.has(`${r},${c}`)) {
-                    let tamanoSerie = 0;
-                    let stack = [[r, c]];
-                    arrozVisitado.add(`${r},${c}`);
-                    while(stack.length > 0) {
-                        let [currR, currC] = stack.pop();
-                        tamanoSerie++;
-                        let vecinos = [[currR-1, currC], [currR+1, currC], [currR, currC-1], [currR, currC+1]];
-                        vecinos.forEach(([vR, vC]) => {
-                            if(vR>=0 && vR<2 && vC>=0 && vC<5 && g[vR][vC] === "Arroz" && !arrozVisitado.has(`${vR},${vC}`)) {
-                                arrozVisitado.add(`${vR},${vC}`);
-                                stack.push([vR, vC]);
+        // Ronin (Variedad)
+        let tipos = new Set(g.flat().filter(x => x !== "Fortaleza" && x !== "Montaña")).size;
+        if(tipos === 8) honor += 8; else if(tipos === 9) honor += 15; else if(tipos >= 10) honor += 45;
+
+        // Arroz (Series)
+        let v = new Set();
+        for(let r=0; r<2; r++){
+            for(let c=0; c<5; c++){
+                if(g[r][c]==="Arroz" && !v.has(r+","+c)){
+                    let s=0, q=[[r,c]]; v.add(r+","+c);
+                    while(q.length){
+                        let [cr,cc]=q.pop(); s++;
+                        [[cr-1,cc],[cr+1,cc],[cr,cc-1],[cr,cc+1]].forEach(([nr,nc])=>{
+                            if(nr>=0 && nr<2 && nc>=0 && nc<5 && g[nr][nc]==="Arroz" && !v.has(nr+","+nc)){
+                                v.add(nr+","+nc); q.push([nr,nc]);
                             }
                         });
                     }
-                    if(tamanoSerie === 2) honor += 10;
-                    else if(tamanoSerie === 3) honor += 20;
-                    else if(tamanoSerie >= 4) honor += 30;
+                    honor += (s===2)?10:(s===3)?20:(s>=4)?30:0;
                 }
             }
         }
 
-        // Torii Global
-        let cantTorii = counts["Torii"] || 0;
-        if(cantTorii === 1) honor -= 5;
-        else if(cantTorii >= 3) honor += 30;
+        // Torii
+        let ct = counts["Torii"] || 0;
+        if(ct === 1) honor -= 5; else if(ct >= 3) honor += 30;
 
-        // Fuerte Global (Extremos)
-        let cartasEnBordes = [lF[0], lF[4], lM[0], lM[4]].filter(x => x !== "Montaña").length;
+        // Bordes (Fortaleza)
+        let bordes = [lF[0], lF[4], lM[0], lM[4]].filter(x => x !== "Montaña").length;
 
         for(let r=0; r<2; r++) {
             for(let c=0; c<5; c++) {
                 let carta = g[r][c];
                 if(carta === "Montaña" || carta === "Arroz" || carta === "Torii") continue;
-
+                
                 let adj = [];
                 if(r>0) adj.push(g[r-1][c]); if(r<1) adj.push(g[r+1][c]);
                 if(c>0) adj.push(g[r][c-1]); if(c<4) adj.push(g[r][c+1]);
 
-                if(carta === "Naishi Normal") { if(c === 2) honor += (r === 0) ? 12 : 8; }
+                if(carta === "Naishi Normal" && c === 2) honor += (r === 0) ? 12 : 8;
                 if(carta === "Consejero Normal") {
-                    if(c === 0 || c === 4) honor += 5;
-                    else if(c === 1 || c === 3) honor += 4;
-                    else if(c === 2) honor += 3;
+                    honor += (c===0||c===4)?5:(c===1||c===3)?4:3;
                     honor += adj.filter(x => x.includes("Naishi")).length * 4;
                 }
-                if(carta === "Fortaleza") honor += cartasEnBordes * 6;
+                if(carta === "Fortaleza") honor += bordes * 6;
                 if(carta === "Centinela Normal") {
                     if(!adj.some(x => x.includes("Centinela"))) honor += 3;
                     if(adj.includes("Fortaleza")) honor += 4;
@@ -220,9 +274,10 @@
                 }
                 if(carta === "Jinete Normal" && r === 1) honor += (lF[c] === "Estandarte") ? 10 : 3;
                 if(carta === "Estandarte" && r === 0) {
-                    let cantE = lF.filter(x => x === "Estandarte").length;
-                    if(c === lF.indexOf("Estandarte")) honor += (cantE === 1) ? 3 : 8;
+                    let ce = lF.filter(x => x === "Estandarte").length;
+                    if(c === lF.indexOf("Estandarte")) honor += (ce === 1) ? 3 : 8;
                 }
+                if(carta === "Naishi Legendaria" && ((r===0 && [0,2,4].includes(c)) || (r===1 && c===2))) honor += 10;
             }
         }
         document.getElementById('total').innerText = honor + " PTS";
@@ -232,6 +287,7 @@
         document.querySelectorAll('select[id^="main-"]').forEach(s => {
             s.value = "Montaña"; toggleSub(s.id.replace('main-', ''));
         });
+        document.getElementById('ryokan-val').value = "0";
         document.getElementById('total').innerText = "0 PTS";
     }
     window.onload = setup;
